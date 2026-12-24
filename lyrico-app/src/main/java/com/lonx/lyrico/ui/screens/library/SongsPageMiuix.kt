@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.lonx.lyrico.R
 import com.lonx.lyrico.data.db.dao.SongListRow
+import com.lonx.lyrico.data.song.library.SongMetadataFilter
 import com.lonx.lyrico.data.song.library.SongSortBy
 import com.lonx.lyrico.data.song.library.SongSortInfo
 import com.lonx.lyrico.data.song.library.SortOrder
@@ -36,6 +37,7 @@ import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.lonx.lyrico.ui.components.bar.MiuixTopBarIconButton as IconButton
 
 @Composable
@@ -44,12 +46,15 @@ internal fun SongsPageMiuix(
     subtitle: String,
     songs: List<SongListRow>,
     sortInfo: SongSortInfo,
+    filter: SongMetadataFilter,
     isSelectionMode: Boolean,
     selectedSongUris: Set<String>,
     isContentScrolled: () -> Boolean,
     onSettings: () -> Unit,
     onSearch: () -> Unit,
     onSortChange: (SongSortInfo) -> Unit,
+    onFilterChange: (SongMetadataFilter) -> Unit,
+    onMoreFieldFilters: () -> Unit,
     onSelectAll: (List<SongListRow>) -> Unit,
     onDeselectAll: () -> Unit,
     onExitSelection: () -> Unit,
@@ -129,6 +134,32 @@ internal fun SongsPageMiuix(
                                         Icon(
                                             imageVector = LucideIcons.Search,
                                             contentDescription = stringResource(R.string.cd_search)
+                                        )
+                                    }
+                                    val filterEntries = listOf(
+                                        DropdownEntry(
+                                            items = SongMetadataFilter.entries.map { option ->
+                                                DropdownItem(
+                                                    text = stringResource(option.labelRes),
+                                                    selected = filter == option,
+                                                    onClick = { onFilterChange(option) }
+                                                )
+                                            }
+                                        ),
+                                        DropdownEntry(
+                                            items = listOf(
+                                                DropdownItem(
+                                                    text = stringResource(R.string.song_filter_more_fields),
+                                                    onClick = onMoreFieldFilters
+                                                )
+                                            )
+                                        )
+                                    )
+                                    MiuixMenuButton(entries = filterEntries) {
+                                        Icon(
+                                            imageVector = LucideIcons.SlidersHorizontal,
+                                            contentDescription = stringResource(R.string.cd_filter),
+                                            tint = if (filter.isActive) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onBackground
                                         )
                                     }
                                     val sortTypes = SongSortBy.entries.toList()

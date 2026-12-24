@@ -50,6 +50,7 @@ import com.lonx.lyrico.data.export.ExportDestination
 import com.lonx.lyrico.data.lyrics.LyricsOperation
 import com.lonx.lyrico.data.plugin.PluginSourceType
 import com.lonx.lyrico.data.settings.UiEngine
+import com.lonx.lyrico.domain.match.FilenameQueryParser
 import com.lonx.lyrico.data.song.search.LyricsSearchResult
 import com.lonx.lyrico.data.text.ConversionMode
 import com.lonx.lyrico.domain.artist.ArtistNameSplitter
@@ -931,10 +932,15 @@ fun EditMetadataScreen(
                     iconTint = FabIconColors.cyan,
                     onClick = {
                         isSearchFabMenuExpanded = false
+                        val fallback = FilenameQueryParser.parseLyricsSearchFallback(
+                            title = editingTagData?.title,
+                            artist = editingTagData?.artist,
+                            fileName = uiState.songInfo?.tagData?.fileName
+                        )
                         navigator.navigate(
                             SearchLyricsDestination(
-                                title = editingTagData?.title.orEmpty(),
-                                artist = editingTagData?.artist.orEmpty(),
+                                title = fallback.title,
+                                artist = fallback.artist,
                                 album = editingTagData?.album.orEmpty(),
                                 date = editingTagData?.date.orEmpty()
                             )
@@ -1062,10 +1068,15 @@ fun EditMetadataScreen(
         hasLyricsSearchSources = lyricsSearchSources.isNotEmpty(),
         onSearchLyrics = {
             showLyricsActionBottomSheet = false
+            val fallback = FilenameQueryParser.parseLyricsSearchFallback(
+                title = editingTagData?.title,
+                artist = editingTagData?.artist,
+                fileName = uiState.songInfo?.tagData?.fileName
+            )
             navigator.navigate(
                 SearchLyricsDestination(
-                    title = editingTagData?.title.orEmpty(),
-                    artist = editingTagData?.artist.orEmpty(),
+                    title = fallback.title,
+                    artist = fallback.artist,
                     album = editingTagData?.album.orEmpty(),
                     date = editingTagData?.date.orEmpty()
                 )

@@ -47,9 +47,11 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 @Composable
 internal fun BatchTaskDetailTopBar(
     task: BatchTaskEntity?,
+    canRetryFailed: Boolean,
     scrollBehavior: PageScrollBehavior,
     onBack: () -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    onRetryFailed: () -> Unit
 ) {
     MiuixTopAppBar(
         title = stringResource(R.string.batch_task_detail_title),
@@ -65,6 +67,13 @@ internal fun BatchTaskDetailTopBar(
                         painter = painterResource(android.R.drawable.ic_menu_close_clear_cancel),
                         contentDescription = stringResource(R.string.action_close),
                         tint = MiuixTheme.colorScheme.error
+                    )
+                }
+            } else if (canRetryFailed) {
+                MiuixTopBarIconButton(onClick = onRetryFailed) {
+                    Icon(
+                        imageVector = LucideIcons.RefreshCw,
+                        contentDescription = stringResource(R.string.batch_task_retry_failed)
                     )
                 }
             }

@@ -28,13 +28,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lonx.lyrico.R
 import com.lonx.lyrico.data.settings.SaltTopBarEffect
+import com.lonx.lyrico.data.song.library.SongMetadataFilter
 import com.lonx.lyrico.ui.components.bar.SearchBar
 import com.lonx.lyrico.ui.components.bar.SelectionTopBarState
+import com.lonx.lyrico.ui.components.button.SaltIconButton
+import com.lonx.lyrico.ui.components.icons.LucideIcons
 import com.lonx.lyrico.ui.components.effect.FloatingSearchSurfaceSalt
 import com.lonx.lyrico.ui.components.effect.LocalFloatingSearchSurfaceSalt
 import com.lonx.lyrico.ui.components.effect.LocalUiAppearance
 import com.lonx.lyrico.ui.components.scaffold.PageScaffold
 import com.moriafly.salt.ui.SaltTheme
+import com.moriafly.salt.ui.popup.PopupMenu
+import com.moriafly.salt.ui.popup.PopupMenuItem
+import com.moriafly.salt.ui.popup.rememberPopupState
 import com.moriafly.salt.ui.material.GlassEffect
 import com.moriafly.salt.ui.material.glassSource
 import com.moriafly.salt.ui.material.rememberGlassSource
@@ -42,6 +48,8 @@ import com.moriafly.salt.ui.material.rememberGlassSource
 @Composable
 internal fun LocalSearchSaltShell(
     title: String,
+    activeFilter: SongMetadataFilter,
+    onFilterChange: (SongMetadataFilter) -> Unit,
     selection: SelectionTopBarState?,
     onBack: () -> Unit,
     isSelectionMode: Boolean,
@@ -64,7 +72,39 @@ internal fun LocalSearchSaltShell(
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     var controlsHeight by remember { mutableIntStateOf(0) }
-    PageScaffold(title = title, onBack = onBack, selection = selection) { padding ->
+    val filterPopup = rememberPopupState()
+    PageScaffold(
+        title = title,
+        onBack = onBack,
+        selection = selection,
+        actions = {
+            if (!isSelectionMode) {
+                Box {
+                    SaltIconButton(
+                        icon = LucideIcons.SlidersHorizontal,
+                        label = stringResource(R.string.cd_filter),
+                        onClick = filterPopup::expend,
+                        tint = if (activeFilter.isActive) SaltTheme.colors.highlight else SaltTheme.colors.text,
+                    )
+                    PopupMenu(
+                        expanded = filterPopup.expend,
+                        onDismissRequest = filterPopup::dismiss,
+                    ) {
+                        SongMetadataFilter.entries.forEach { option ->
+                            PopupMenuItem(
+                                text = stringResource(option.labelRes),
+                                selected = activeFilter == option,
+                                onClick = {
+                                    filterPopup.dismiss()
+                                    onFilterChange(option)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    ) { padding ->
         Box(Modifier.fillMaxSize()) {
             Box(
                 Modifier.fillMaxSize()

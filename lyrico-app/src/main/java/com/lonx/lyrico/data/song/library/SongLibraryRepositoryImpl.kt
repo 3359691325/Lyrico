@@ -34,10 +34,15 @@ class SongLibraryRepositoryImpl(
     override fun observeSongs(
         sortBy: SongSortBy,
         order: SortOrder,
-        folderId: Long?
+        folderId: Long?,
+        filter: SongMetadataFilter
     ): Flow<List<SongListRow>> {
-        val query = SongQueryBuilder.build(SongSortInfo(sortBy, order), folderId)
-        return database.observeLibraryList("songs", "folders") { songDao.getSongs(query) }
+        val query = SongQueryBuilder.build(SongSortInfo(sortBy, order), folderId, filter)
+        return if (filter.requiresLyricsTable) {
+            database.observeLibraryList("songs", "folders", "song_lyrics") { songDao.getSongs(query) }
+        } else {
+            database.observeLibraryList("songs", "folders") { songDao.getSongs(query) }
+        }
     }
 
     override suspend fun getSongByUri(uri: String): SongEntity? {

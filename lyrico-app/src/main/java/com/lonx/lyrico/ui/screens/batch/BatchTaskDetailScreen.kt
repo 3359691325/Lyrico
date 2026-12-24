@@ -12,6 +12,7 @@ import com.lonx.lyrico.ui.components.scaffold.PageScaffold
 import com.lonx.lyrico.ui.theme.LocalUiEngine
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.BatchTaskDetailDestination
 import com.ramcosta.composedestinations.generated.destinations.EditMetadataDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.androidx.compose.koinViewModel
@@ -33,24 +34,39 @@ fun BatchTaskDetailScreen(
     val viewModel: BatchTaskDetailViewModel = koinViewModel { parametersOf(taskId) }
     val task by viewModel.task.collectAsState()
     val items by viewModel.items.collectAsState()
+    val isRetrying by viewModel.isRetrying.collectAsState()
     val topAppBarScrollBehavior = rememberPageScrollBehavior()
     val tabs = remember { TaskDetailTab.entries }
     val tabLabels = tabs.map { stringResource(it.labelRes) }
     val salt = LocalUiEngine.current == UiEngine.SALT
     val currentTask = task
+    val canRetryFailed = canRetryFailedItems(currentTask, items) && !isRetrying
+    val onRetryFailed = {
+        viewModel.retryFailedItems { newTaskId ->
+            navigator.navigate(BatchTaskDetailDestination(newTaskId))
+        }
+    }
 
     PageScaffold(
         title = stringResource(R.string.batch_task_detail_title),
         onBack = { navigator.popBackStack() },
         actions = {
-            BatchTaskDetailActions(salt, currentTask, viewModel::cancelTask)
+            BatchTaskDetailActions(
+                salt = salt,
+                task = currentTask,
+                canRetryFailed = canRetryFailed,
+                onCancel = viewModel::cancelTask,
+                onRetryFailed = onRetryFailed
+            )
         },
         miuixTopBar = {
             BatchTaskDetailTopBar(
                 task = currentTask,
+                canRetryFailed = canRetryFailed,
                 scrollBehavior = topAppBarScrollBehavior,
                 onBack = { navigator.popBackStack() },
-                onCancel = viewModel::cancelTask
+                onCancel = viewModel::cancelTask,
+                onRetryFailed = onRetryFailed
             )
         }
     ) { paddingValues ->

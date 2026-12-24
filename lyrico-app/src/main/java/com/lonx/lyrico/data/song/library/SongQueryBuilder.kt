@@ -6,11 +6,11 @@ import com.lonx.lyrico.data.db.dao.SONG_LIST_COLUMNS
 
 object SongQueryBuilder {
 
-    fun build(sortInfo: SongSortInfo): SupportSQLiteQuery {
-        return build(sortInfo, null)
-    }
-
-    fun build(sortInfo: SongSortInfo, folderId: Long?): SupportSQLiteQuery {
+    fun build(
+        sortInfo: SongSortInfo,
+        folderId: Long? = null,
+        filter: SongMetadataFilter = SongMetadataFilter.ALL
+    ): SupportSQLiteQuery {
 
         val direction = when (sortInfo.order) {
             SortOrder.ASC -> "ASC"
@@ -32,11 +32,12 @@ object SongQueryBuilder {
             SongSortBy.EXTENSION -> "s.fileExtension $direction, s.titleSortKey ASC"
         }
 
-        val whereClause = if (folderId != null) {
-            "WHERE s.folderId = $folderId AND f.isIgnored = 0"
-        } else {
-            "WHERE f.isIgnored = 0"
+        val whereConditions = buildList {
+            if (folderId != null) add("s.folderId = $folderId")
+            add("f.isIgnored = 0")
+            filter.toSqlCondition("s")?.let(::add)
         }
+        val whereClause = "WHERE " + whereConditions.joinToString(" AND ")
 
         val sql = """
             SELECT $SONG_LIST_COLUMNS FROM songs AS s

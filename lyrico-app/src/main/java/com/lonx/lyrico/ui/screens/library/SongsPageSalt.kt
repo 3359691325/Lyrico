@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.lonx.lyrico.R
 import com.lonx.lyrico.data.db.dao.SongListRow
+import com.lonx.lyrico.data.song.library.SongMetadataFilter
 import com.lonx.lyrico.data.song.library.SongSortBy
 import com.lonx.lyrico.data.song.library.SongSortInfo
 import com.lonx.lyrico.data.song.library.SortOrder
@@ -19,12 +20,15 @@ internal fun SongsPageSalt(
     subtitle: String,
     songs: List<SongListRow>,
     sortInfo: SongSortInfo,
+    filter: SongMetadataFilter,
     isSelectionMode: Boolean,
     selectedSongUris: Set<String>,
     allSongsSelected: Boolean,
     onSettings: () -> Unit,
     onSearch: () -> Unit,
     onSortChange: (SongSortInfo) -> Unit,
+    onFilterChange: (SongMetadataFilter) -> Unit,
+    onMoreFieldFilters: () -> Unit,
     onSelectAll: () -> Unit,
     onDeselectAll: () -> Unit,
     onExitSelection: () -> Unit,
@@ -45,6 +49,17 @@ internal fun SongsPageSalt(
         subtitle = subtitle,
         onSettings = onSettings,
         onSearch = onSearch,
+        filterActive = filter.isActive,
+        filterMenu = SongMetadataFilter.entries.map { option ->
+            LibraryMenuAction(
+                title = stringResource(option.labelRes),
+                selected = filter == option,
+                onClick = { onFilterChange(option) },
+            )
+        } + LibraryMenuAction(
+            title = stringResource(R.string.song_filter_more_fields),
+            onClick = onMoreFieldFilters,
+        ),
         menu = SongSortBy.entries.map { sortBy ->
             val selected = sortInfo.sortBy == sortBy
             LibraryMenuAction(

@@ -1047,4 +1047,16 @@
     <string name="storage_cache_clear_selected">清除所選</string>
     <string name="storage_cache_clear_confirmation">確定清除所選快取嗎？</string>
     <string name="storage_cache_clearing">正在清除快取…</string>
+    <string name="cd_filter">篩選</string>
+    <string name="song_filter_all">全部歌曲</string>
+    <string name="song_filter_missing_basic_metadata">缺少基礎元資料</string>
+    <string name="song_filter_no_metadata">無基礎元資料</string>
+    <string name="song_filter_no_title">無標題</string>
+    <string name="song_filter_no_artist">無演出者</string>
+    <string name="song_filter_no_album">無專輯</string>
+    <string name="song_filter_no_lyrics">無歌詞</string>
+    <string name="song_filter_more_fields">按更多欄位篩選（封面 / 自訂標籤）…</string>
+    <string name="song_filter_empty_title">目前篩選條件下暫無歌曲</string>
+    <string name="song_filter_clear">清除篩選</string>
+    <string name="batch_task_retry_failed">重試失敗項目</string>
 </resources>

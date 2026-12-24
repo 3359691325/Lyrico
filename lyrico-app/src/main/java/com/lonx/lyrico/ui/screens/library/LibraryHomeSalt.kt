@@ -88,10 +88,13 @@ internal fun SaltLibraryPage(
     onSettings: () -> Unit,
     onSearch: () -> Unit,
     menu: List<LibraryMenuAction>,
+    filterMenu: List<LibraryMenuAction> = emptyList(),
+    filterActive: Boolean = false,
     selection: SelectionTopBarState? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val popup = rememberPopupState()
+    val filterPopup = rememberPopupState()
     BoxWithConstraints {
         val layoutDirection = LocalLayoutDirection.current
         val pagePadding = scaffoldPageWindowInsets().asPaddingValues()
@@ -108,7 +111,9 @@ internal fun SaltLibraryPage(
                 SelectionTopBarTransition(selection, Alignment.CenterStart) { selected ->
                     val leadingMaxWidth =
                         (availableWidth -
-                                if (selected == null) 112.dp else if (compact) 128.dp else 188.dp)
+                                if (selected == null) {
+                                    if (filterMenu.isNotEmpty()) 156.dp else 112.dp
+                                } else if (compact) 128.dp else 188.dp)
                             .coerceAtLeast(40.dp)
                     Row(
                         Modifier.widthIn(max = leadingMaxWidth),
@@ -157,6 +162,32 @@ internal fun SaltLibraryPage(
                                 stringResource(R.string.cd_search),
                                 onSearch,
                             )
+                            if (filterMenu.isNotEmpty()) {
+                                Box {
+                                    SaltIconButton(
+                                        icon = LucideIcons.SlidersHorizontal,
+                                        label = stringResource(R.string.cd_filter),
+                                        onClick = filterPopup::expend,
+                                        tint = if (filterActive) SaltTheme.colors.highlight else SaltTheme.colors.text,
+                                    )
+                                    PopupMenu(
+                                        expanded = filterPopup.expend,
+                                        onDismissRequest = filterPopup::dismiss,
+                                    ) {
+                                        filterMenu.forEach { action ->
+                                            PopupMenuItem(
+                                                text = action.title,
+                                                sub = action.summary,
+                                                selected = action.selected,
+                                                onClick = {
+                                                    filterPopup.dismiss()
+                                                    action.onClick()
+                                                },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                             Box {
                                 SaltIconButton(
                                     LucideIcons.Sort,

@@ -61,7 +61,7 @@ internal const val SONG_TAG_COLUMNS = """
     $SONG_LIST_COLUMNS,
     s.composer, s.lyricist, s.comment, s.language, s.copyright, s.rating, s.replayGainTrackGain,
     s.replayGainTrackPeak, s.replayGainAlbumGain, s.replayGainAlbumPeak, s.replayGainReferenceLoudness,
-    EXISTS(SELECT 1 FROM song_lyrics WHERE songId = s.id AND lyrics IS NOT NULL) AS hasLyrics,
+    EXISTS(SELECT 1 FROM song_lyrics WHERE songId = s.id AND NULLIF(TRIM(lyrics), '') IS NOT NULL) AS hasLyrics,
     s.dbUpdateTime
 """
 

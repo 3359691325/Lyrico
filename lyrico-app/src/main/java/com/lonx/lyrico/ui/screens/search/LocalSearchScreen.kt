@@ -46,10 +46,17 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 @Destination<RootGraph>(route = "local_search")
-fun LocalSearchScreen(navigator: DestinationsNavigator) {
+fun LocalSearchScreen(
+    navigator: DestinationsNavigator,
+    initialFilter: String? = null
+) {
     val viewModel: LocalSearchViewModel = koinViewModel()
     val selectionViewModel: SongSelectionViewModel = koinViewModel()
+    LaunchedEffect(initialFilter) {
+        viewModel.applyInitialFilterIfNeeded(initialFilter)
+    }
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val activeFilter by viewModel.activeFilter.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lyricSearchEnabled by viewModel.lyricSearchEnabled.collectAsStateWithLifecycle()
     val isSelectionMode by selectionViewModel.isSelectionMode.collectAsStateWithLifecycle()
@@ -131,10 +138,18 @@ fun LocalSearchScreen(navigator: DestinationsNavigator) {
             onShowSongMenu = onShowSongMenu
         )
     }
+    val baseTitle = stringResource(R.string.local_search_title)
+    val resolvedTitle = if (activeFilter.isActive) {
+        "$baseTitle · ${stringResource(activeFilter.labelRes)}"
+    } else {
+        baseTitle
+    }
     val shell: @Composable (TextFieldState) -> Unit = { state ->
         if (salt) {
             LocalSearchSaltShell(
-                title = stringResource(R.string.local_search_title),
+                title = resolvedTitle,
+                activeFilter = activeFilter,
+                onFilterChange = viewModel::onFilterChange,
                 selection = saltSelectionState,
                 onBack = { navigator.popBackStack() },
                 isSelectionMode = isSelectionMode,
@@ -148,7 +163,9 @@ fun LocalSearchScreen(navigator: DestinationsNavigator) {
             )
         } else {
             LocalSearchMiuixShell(
-                title = stringResource(R.string.local_search_title),
+                title = resolvedTitle,
+                activeFilter = activeFilter,
+                onFilterChange = viewModel::onFilterChange,
                 isSelectionMode = isSelectionMode,
                 visibleSongs = visibleSongs,
                 selectedSongUris = selectedSongUris,

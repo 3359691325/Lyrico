@@ -7,6 +7,7 @@ import com.lonx.lyrico.data.db.dao.SongListRow
 import com.lonx.lyrico.data.settings.SettingsRepository
 import com.lonx.lyrico.data.song.library.LibraryFolderRepository
 import com.lonx.lyrico.data.song.library.SongLibraryRepository
+import com.lonx.lyrico.data.song.library.SongMetadataFilter
 import com.lonx.lyrico.data.song.library.SongSortInfo
 import com.lonx.lyrico.data.song.scan.LibraryScanManager
 import com.lonx.lyrico.data.song.search.LocalSearchType
@@ -67,15 +68,18 @@ class SongListViewModel(
 
     private val _searchType = MutableStateFlow(LocalSearchType.ALL)
     val searchType = _searchType.asStateFlow()
+    private val _filter = MutableStateFlow(SongMetadataFilter.ALL)
+    val filter: StateFlow<SongMetadataFilter> = _filter.asStateFlow()
     internal val page: StateFlow<LibraryPageState<SongListRow, SongSortInfo>> = combine(
         settingsRepository.sortInfo.distinctUntilChanged(),
         _uiState.map { it.searchQuery }.distinctUntilChanged(),
-        searchType
-    ) { sort, query, type ->
-        Triple(sort, query, type)
-    }.flatMapLatest { (sort, query, type) ->
+        searchType,
+        _filter
+    ) { sort, query, type, activeFilter ->
+        QueryParams(sort, query, type, activeFilter)
+    }.flatMapLatest { (sort, query, type, activeFilter) ->
         val rows = if (query.isBlank()) {
-            songLibraryRepository.observeSongs(sort.sortBy, sort.order)
+            songLibraryRepository.observeSongs(sort.sortBy, sort.order, filter = activeFilter)
         } else {
             songSearchRepository.searchSongs(query, type)
         }
@@ -104,6 +108,17 @@ class SongListViewModel(
             settingsRepository.saveSortInfo(newSortInfo)
         }
     }
+
+    fun onFilterChange(newFilter: SongMetadataFilter) {
+        _filter.value = newFilter
+    }
+
+    private data class QueryParams(
+        val sort: SongSortInfo,
+        val query: String,
+        val type: LocalSearchType,
+        val filter: SongMetadataFilter
+    )
     fun refreshSongs(): Job {
         Log.d(TAG, "用户手动刷新歌曲列表")
         return libraryScanManager.scanAll()

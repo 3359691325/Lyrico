@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lonx.lyrico.R
 import com.lonx.lyrico.data.db.dao.SongListRow
 import com.lonx.lyrico.data.settings.UiEngine
+import com.lonx.lyrico.data.song.library.SongMetadataFilter
 import com.lonx.lyrico.data.song.library.SongSortBy
 import com.lonx.lyrico.data.song.library.SortOrder
 import com.lonx.lyrico.platform.storage.UriUtils
@@ -47,6 +48,7 @@ import com.lonx.lyrico.ui.components.song.SongActionSheets
 import com.lonx.lyrico.ui.components.song.SongListItemActions
 import com.lonx.lyrico.ui.components.song.SongListItemContent
 import com.lonx.lyrico.ui.theme.LocalUiEngine
+import com.ramcosta.composedestinations.generated.destinations.EditFieldSettingsDestination
 import com.ramcosta.composedestinations.generated.destinations.EditMetadataDestination
 import com.ramcosta.composedestinations.generated.destinations.LocalSearchDestination
 import com.ramcosta.composedestinations.generated.destinations.SettingsDestination
@@ -65,6 +67,7 @@ fun SongsPage(
     val viewModel: SongListViewModel = koinActivityViewModel()
     val selectionViewModel: SongSelectionViewModel = koinViewModel()
     val page by viewModel.page.collectAsStateWithLifecycle()
+    val filter by viewModel.filter.collectAsStateWithLifecycle()
 
     val sortInfo = page.sortInfo
     val songs = page.items
@@ -165,6 +168,16 @@ fun SongsPage(
                                 icon = LucideIcons.FolderPlus,
                                 actionText = stringResource(R.string.action_add_folder),
                                 onAction = { folderPickerLauncher.launch(null) },
+                            )
+                        }
+
+                        filter.isActive -> {
+                            IllustratedEmptyState(
+                                illustration = { SongsIllustration(it) },
+                                title = stringResource(R.string.song_filter_empty_title),
+                                icon = LucideIcons.SlidersHorizontal,
+                                actionText = stringResource(R.string.song_filter_clear),
+                                onAction = { viewModel.onFilterChange(SongMetadataFilter.ALL) },
                             )
                         }
 
@@ -277,18 +290,28 @@ fun SongsPage(
         }
     }
 
+    val countLabel = stringResource(R.string.song_count, songs.size)
+    val subtitle = if (filter.isActive) {
+        "${stringResource(filter.labelRes)} · $countLabel"
+    } else {
+        countLabel
+    }
+
     when (LocalUiEngine.current) {
         UiEngine.SALT -> SongsPageSalt(
             title = stringResource(R.string.song_list_title),
-            subtitle = stringResource(R.string.song_count, songs.size),
+            subtitle = subtitle,
             songs = songs,
             sortInfo = sortInfo,
+            filter = filter,
             isSelectionMode = isSelectionMode,
             selectedSongUris = selectedSongUris,
             allSongsSelected = allSongsSelected,
             onSettings = { navigator.navigate(SettingsDestination()) },
-            onSearch = { navigator.navigate(LocalSearchDestination) },
+            onSearch = { navigator.navigate(LocalSearchDestination(initialFilter = filter.name)) },
             onSortChange = viewModel::onSortChange,
+            onFilterChange = viewModel::onFilterChange,
+            onMoreFieldFilters = { navigator.navigate(EditFieldSettingsDestination()) },
             onSelectAll = { selectionViewModel.selectAll(songs) },
             onDeselectAll = selectionViewModel::deselectAll,
             onExitSelection = selectionViewModel::exitSelectionMode,
@@ -297,15 +320,18 @@ fun SongsPage(
 
         UiEngine.MIUIX -> SongsPageMiuix(
             title = stringResource(R.string.song_list_title),
-            subtitle = stringResource(R.string.song_count, songs.size),
+            subtitle = subtitle,
             songs = songs,
             sortInfo = sortInfo,
+            filter = filter,
             isSelectionMode = isSelectionMode,
             selectedSongUris = selectedSongUris,
             isContentScrolled = { listState.canScrollBackward },
             onSettings = { navigator.navigate(SettingsDestination()) },
-            onSearch = { navigator.navigate(LocalSearchDestination) },
+            onSearch = { navigator.navigate(LocalSearchDestination(initialFilter = filter.name)) },
             onSortChange = viewModel::onSortChange,
+            onFilterChange = viewModel::onFilterChange,
+            onMoreFieldFilters = { navigator.navigate(EditFieldSettingsDestination()) },
             onSelectAll = selectionViewModel::selectAll,
             onDeselectAll = selectionViewModel::deselectAll,
             onExitSelection = selectionViewModel::exitSelectionMode,

@@ -1036,4 +1036,16 @@
     <string name="storage_cache_clear_selected">Clear selected</string>
     <string name="storage_cache_clear_confirmation">Clear the selected cache?</string>
     <string name="storage_cache_clearing">Clearing cache…</string>
+    <string name="cd_filter">Filter</string>
+    <string name="song_filter_all">All songs</string>
+    <string name="song_filter_missing_basic_metadata">Missing basic metadata</string>
+    <string name="song_filter_no_metadata">No metadata</string>
+    <string name="song_filter_no_title">Missing title</string>
+    <string name="song_filter_no_artist">Missing artist</string>
+    <string name="song_filter_no_album">Missing album</string>
+    <string name="song_filter_no_lyrics">Missing lyrics</string>
+    <string name="song_filter_more_fields">More fields (cover, custom tags)…</string>
+    <string name="song_filter_empty_title">No songs match this filter</string>
+    <string name="song_filter_clear">Clear filter</string>
+    <string name="batch_task_retry_failed">Retry failed items</string>
 </resources>

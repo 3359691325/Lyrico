@@ -469,6 +469,7 @@ internal enum class LocalSearchTab(
 ) {
     All(R.string.search_type_all),
     Title(LocalSearchField.TITLE.labelRes, LocalSearchField.TITLE),
+    FileName(LocalSearchField.FILENAME.labelRes, LocalSearchField.FILENAME),
     Artists(LocalSearchField.ARTIST.labelRes, LocalSearchField.ARTIST),
     Albums(LocalSearchField.ALBUM.labelRes, LocalSearchField.ALBUM),
     Lyrics(R.string.label_lyrics),

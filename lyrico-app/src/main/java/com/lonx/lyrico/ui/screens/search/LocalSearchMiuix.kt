@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lonx.lyrico.R
 import com.lonx.lyrico.data.db.dao.SongListRow
+import com.lonx.lyrico.data.song.library.SongMetadataFilter
 import com.lonx.lyrico.ui.components.bar.MiuixTopAppBar
 import com.lonx.lyrico.ui.components.bar.MiuixTopBarContainer
 import com.lonx.lyrico.ui.components.bar.MiuixTopBarIconButton
@@ -39,13 +40,19 @@ import com.lonx.lyrico.ui.components.bar.rememberMiuixTopBarBackdrop
 import com.lonx.lyrico.ui.components.effect.FloatingSearchSurfaceMiuix
 import com.lonx.lyrico.ui.components.effect.LocalFloatingSearchSurfaceMiuix
 import com.lonx.lyrico.ui.components.icons.LucideIcons
+import com.lonx.lyrico.ui.components.input.MiuixMenuButton
 import com.lonx.lyrico.ui.screens.library.SongSelectionViewModel
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun LocalSearchMiuixShell(
     title: String,
+    activeFilter: SongMetadataFilter,
+    onFilterChange: (SongMetadataFilter) -> Unit,
     isSelectionMode: Boolean,
     visibleSongs: List<SongListRow>,
     selectedSongUris: Set<String>,
@@ -97,6 +104,31 @@ internal fun LocalSearchMiuixShell(
                                 navigationIcon = {
                                     MiuixTopBarIconButton(onClick = onBack) {
                                         Icon(LucideIcons.ArrowLeft, stringResource(R.string.action_back))
+                                    }
+                                },
+                                actions = {
+                                    MiuixMenuButton(
+                                        entries = listOf(
+                                            DropdownEntry(
+                                                items = SongMetadataFilter.entries.map { option ->
+                                                    DropdownItem(
+                                                        text = stringResource(option.labelRes),
+                                                        selected = activeFilter == option,
+                                                        onClick = { onFilterChange(option) }
+                                                    )
+                                                }
+                                            )
+                                        )
+                                    ) {
+                                        Icon(
+                                            imageVector = LucideIcons.SlidersHorizontal,
+                                            contentDescription = stringResource(R.string.cd_filter),
+                                            tint = if (activeFilter.isActive) {
+                                                MiuixTheme.colorScheme.primary
+                                            } else {
+                                                MiuixTheme.colorScheme.onBackground
+                                            }
+                                        )
                                     }
                                 },
                                 scrollBehavior = topAppBarScrollBehavior

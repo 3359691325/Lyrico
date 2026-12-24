@@ -252,6 +252,7 @@ interface SongDao {
               OR s.composer LIKE '%' || :query || '%'
               OR s.copyright LIKE '%' || :query || '%'
               OR s.comment LIKE '%' || :query || '%'
+              OR s.fileName LIKE '%' || :query || '%'
           )
         ORDER BY
             CASE
@@ -259,7 +260,8 @@ interface SongDao {
                 WHEN s.artist LIKE :query || '%' THEN 1
                 WHEN s.albumArtist LIKE :query || '%' THEN 2
                 WHEN s.album LIKE :query || '%' THEN 3
-                ELSE 4
+                WHEN s.fileName LIKE :query || '%' THEN 4
+                ELSE 5
             END,
             s.title ASC,
             s.fileName ASC

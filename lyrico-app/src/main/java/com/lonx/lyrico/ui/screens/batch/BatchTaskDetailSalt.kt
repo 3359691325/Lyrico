@@ -44,7 +44,9 @@ import kotlinx.coroutines.launch
 internal fun BatchTaskDetailActions(
     salt: Boolean,
     task: BatchTaskEntity?,
-    onCancel: () -> Unit
+    canRetryFailed: Boolean,
+    onCancel: () -> Unit,
+    onRetryFailed: () -> Unit
 ) {
     if (!salt) return
     if (task != null && (task.status == BatchTaskStatus.RUNNING || task.status == BatchTaskStatus.QUEUED)) {
@@ -53,6 +55,12 @@ internal fun BatchTaskDetailActions(
             label = stringResource(R.string.action_close),
             onClick = onCancel,
             tint = SaltTheme.colors.error
+        )
+    } else if (canRetryFailed) {
+        SaltIconButton(
+            icon = LucideIcons.RefreshCw,
+            label = stringResource(R.string.batch_task_retry_failed),
+            onClick = onRetryFailed
         )
     }
 }

@@ -13,7 +13,8 @@ interface SongLibraryRepository {
     fun observeSongs(
         sortBy: SongSortBy,
         order: SortOrder,
-        folderId: Long? = null
+        folderId: Long? = null,
+        filter: SongMetadataFilter = SongMetadataFilter.ALL
     ): Flow<List<SongListRow>>
 
     suspend fun getSongByUri(uri: String): SongEntity?
